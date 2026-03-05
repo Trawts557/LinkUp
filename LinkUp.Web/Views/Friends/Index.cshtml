@@ -1,0 +1,227 @@
+﻿@model LinkUp.Web.ViewModels.Friends.FriendsIndexVm
+@{
+    ViewData["Title"] = "Amigos";
+}
+
+<div class="container mt-4">
+    <h2>Solicitudes de amistad y amigos</h2>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success">@TempData["Ok"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <hr />
+
+    <h4>Buscar usuarios</h4>
+    <form method="get" asp-action="Index" class="row g-2 mb-3">
+        <div class="col-md-6">
+            <input class="form-control" name="search" value="@Model.Search" placeholder="Buscar por username..." />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Buscar</button>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-outline-secondary w-100" asp-action="Index">Limpiar</a>
+        </div>
+    </form>
+
+    @* *@
+    @if (!string.IsNullOrWhiteSpace(Model.Search) && Model.SearchResults.Count > 0)
+    {
+        <div class="table-responsive mb-4">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th style="width:60px;">Foto</th>
+                        <th>Usuario</th>
+                        <th style="width:180px;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.SearchResults)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(u.PhotoUrl))
+                                {
+                                    <img src="@u.PhotoUrl" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <div class="rounded-circle bg-secondary" style="width:40px;height:40px;"></div>
+                                }
+                            </td>
+                            <td>@u.UserName</td>
+                            <td>
+                                <form method="post" asp-action="Send">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="toUserId" value="@u.UserId" />
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Enviar solicitud</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <div class="text-muted mb-4">Sin resultados.</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <h4>Solicitudes recibidas</h4>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th style="width:240px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Requests.Incoming.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-muted">No tienes solicitudes.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var r in Model.Requests.Incoming)
+                            {
+                                <tr>
+                                    <td>@r.UserName</td>
+                                    <td class="d-flex gap-2">
+                                        <form method="post" asp-action="Accept">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requestId" value="@r.RequestId" />
+                                            <button class="btn btn-sm btn-success" type="submit">Aceptar</button>
+                                        </form>
+                                        <form method="post" asp-action="Reject">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="requestId" value="@r.RequestId" />
+                                            <button class="btn btn-sm btn-outline-danger" type="submit">Rechazar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <h4 class="mt-4">Solicitudes enviadas</h4>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Requests.Outgoing.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-muted">No tienes solicitudes enviadas.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var r in Model.Requests.Outgoing)
+                            {
+                                <tr>
+                                    <td>@r.UserName</td>
+                                    <td>@r.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h4>Mis amigos</h4>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">Foto</th>
+                            <th>Usuario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Friends.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-muted">Aún no tienes amigos.</td></tr>
+                        }
+                        else
+                        {
+                            foreach (var f in Model.Friends)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(f.PhotoUrl))
+                                        {
+                                            <img src="@f.PhotoUrl" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle bg-secondary" style="width:40px;height:40px;"></div>
+                                        }
+                                    </td>
+                                    <td>@f.UserName</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @*  *@
+    @if (string.IsNullOrWhiteSpace(Model.Search))
+    {
+        <div class="card mt-4 mb-4 shadow-sm">
+            <div class="card-header fw-bold">Quizás conozcas a</div>
+            <div class="card-body">
+                @if (Model.SearchResults == null || Model.SearchResults.Count == 0)
+                {
+                    <div class="text-muted">No hay sugerencias por ahora.</div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var u in Model.SearchResults)
+                        {
+                            <div class="col-12 col-md-6 col-lg-4">
+                                <div class="border rounded p-2 h-100 d-flex align-items-center gap-2">
+                                    <img src="@(string.IsNullOrWhiteSpace(u.PhotoUrl) ? "https://via.placeholder.com/44" : u.PhotoUrl)"
+                                         class="rounded-circle border"
+                                         style="width:44px;height:44px;object-fit:cover;" />
+
+                                    <div class="flex-grow-1">
+                                        <div class="fw-semibold">@u.UserName</div>
+                                        <div class="text-muted small">Usuario registrado</div>
+                                    </div>
+
+                                    <form asp-action="Send" method="post" class="ms-2">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="toUserId" value="@u.UserId" />
+                                        <button class="btn btn-sm btn-primary">Agregar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

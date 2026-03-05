@@ -1,0 +1,77 @@
+﻿@model LinkUp.Web.ViewModels.Feed.FeedIndexVm
+@{
+    ViewData["Title"] = "Feed";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Feed</h2>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" asp-controller="Feed" asp-action="Create">Nueva publicación</a>
+            <a class="btn btn-outline-secondary" asp-controller="Battleship" asp-action="Index">Jugar a Battleship</a>
+        </div>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert alert-success">@TempData["Ok"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model.Posts.Count == 0)
+    {
+        <div class="text-muted">Aún no hay publicaciones.</div>
+    }
+    else
+    {
+        foreach (var p in Model.Posts)
+        {
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="@(string.IsNullOrWhiteSpace(p.UserPhotoUrl) ? "https://via.placeholder.com/44" : p.UserPhotoUrl)"
+                                 class="rounded-circle border"
+                                 style="width:44px;height:44px;object-fit:cover;" />
+                            <div>
+                                <div class="fw-semibold">@p.UserName</div>
+                                <div class="text-muted small">@p.CreatedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+                            </div>
+                        </div>
+
+                        @if (p.UserId == Model.CurrentUserId)
+                        {
+                            <form asp-controller="Feed" asp-action="Delete" method="post"
+                                  onsubmit="return confirm('¿Eliminar publicación?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="postId" value="@p.PostId" />
+                                <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                            </form>
+                        }
+                    </div>
+
+                    <div class="mb-2">@p.Content</div>
+
+                    @if (!string.IsNullOrWhiteSpace(p.ImagePath))
+                    {
+                        <img src="@p.ImagePath" class="img-fluid rounded border mb-3" />
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(p.YouTubeEmbedUrl))
+                    {
+                        <div class="ratio ratio-16x9">
+                            <iframe src="@p.YouTubeEmbedUrl"
+                                    title="YouTube video"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen></iframe>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

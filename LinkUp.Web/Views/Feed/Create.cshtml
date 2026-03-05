@@ -1,0 +1,49 @@
+﻿@model LinkUp.Web.ViewModels.Feed.CreatePostVm
+@{
+    ViewData["Title"] = "Nueva publicación";
+}
+
+<div class="container mt-4" style="max-width: 760px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Nueva publicación</h2>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Contenido</label>
+                    <textarea class="form-control" rows="4" asp-for="Content" placeholder="¿Qué estás pensando?"></textarea>
+                    <span class="text-danger" asp-validation-for="Content"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Link de YouTube (opcional)</label>
+                    <input class="form-control" asp-for="YouTubeUrl" placeholder="https://www.youtube.com/watch?v=..." />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Imagen (opcional)</label>
+                    <input class="form-control" asp-for="Image" type="file" accept="image/*" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary">Publicar</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

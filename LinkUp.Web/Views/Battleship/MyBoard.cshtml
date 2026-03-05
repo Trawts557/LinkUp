@@ -1,0 +1,30 @@
+﻿@model LinkUp.Application.DTOs.Battleship.MyBoardDto
+@{
+    ViewData["Title"] = "Mi tablero";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3>Mi tablero</h3>
+        <a class="btn btn-outline-secondary" asp-action="Play" asp-route-gameId="@Model.GameId">Volver</a>
+    </div>
+
+    @{
+        var ships = new HashSet<int>(Model.MyShipCells);
+        var hitsOnMe = new HashSet<int>(Model.EnemyHitsOnMe);
+    }
+
+    <div style="display:grid; grid-template-columns: repeat(12, 28px); gap:4px;">
+        @for (int i = 0; i < 144; i++)
+        {
+            bool hasShip = ships.Contains(i);
+            bool hit = hitsOnMe.Contains(i);
+
+            string cls = "btn-outline-secondary";
+            if (hasShip && !hit) cls = "btn-dark";
+            if (hasShip && hit) cls = "btn-danger";
+
+            <button type="button" class="btn btn-sm @cls" style="width:28px;height:28px;padding:0;" disabled></button>
+        }
+    </div>
+</div>

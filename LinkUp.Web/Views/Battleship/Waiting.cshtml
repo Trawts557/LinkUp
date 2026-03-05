@@ -1,0 +1,20 @@
+﻿@model LinkUp.Application.DTOs.Battleship.PlacementStateDto
+@{
+    ViewData["Title"] = "Esperando";
+}
+
+<div class="container mt-4">
+    <h3>Esperando al otro jugador</h3>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="alert alert-info">@Model.StatusMessage</div>
+
+    <div class="mb-3">
+        <a class="btn btn-primary" asp-action="Play" asp-route-gameId="@Model.GameId">Refrescar pantalla</a>
+        <a class="btn btn-outline-secondary ms-2" asp-action="Index">Volver</a>
+    </div>
+</div>

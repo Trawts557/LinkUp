@@ -1,0 +1,175 @@
+﻿@model LinkUp.Application.DTOs.Battleship.PlacementStateDto
+@{
+    ViewData["Title"] = "Colocar barcos";
+
+
+    var occupied = new HashSet<int>(Model.MyShipCells);
+
+    var remaining = Model.RemainingShipLengths.ToList();
+
+    var niceShips = new List<(int Len, string Label, string Img)>
+    {
+        (2, "Barco 1 (2 celdas)", "/images/ships/ship2.png"),
+        (3, "Barco 2 (3 celdas)", "/images/ships/ship3.png"),
+        (3, "Barco 3 (3 celdas)", "/images/ships/ship3.png"),
+        (4, "Barco 4 (4 celdas)", "/images/ships/ship4.png"),
+        (5, "Barco 5 (5 celdas)", "/images/ships/ship5.png"),
+    };
+
+    var renderShips = new List<(int Len, string Label, string Img)>();
+    foreach (var s in niceShips)
+    {
+        if (remaining.Contains(s.Len))
+        {
+            renderShips.Add(s);
+            remaining.Remove(s.Len);
+        }
+    }
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Colocar barcos</h3>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="alert alert-info">@Model.StatusMessage</div>
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">1) Selecciona un barco</h5>
+
+                    <form method="post" asp-action="PlaceShip">
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden" name="GameId" value="@Model.GameId" />
+                        <input type="hidden" id="StartCellIndex" name="StartCellIndex" value="-1" />
+
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            @if (renderShips.Count == 0)
+                            {
+                                <div class="text-success fw-bold">Ya colocaste todos los barcos.</div>
+                            }
+                            else
+                            {
+                                foreach (var s in renderShips)
+                                {
+                                    <label class="border rounded p-2 d-flex align-items-center gap-3" style="cursor:pointer;">
+                                        <input class="form-check-input m-0" type="radio" name="ShipLength" value="@s.Len" />
+                                        <img src="@s.Img" style="width:160px;height:auto;object-fit:contain;" />
+                                        <div>
+                                            <div class="fw-bold">@s.Label</div>
+                                            <div class="text-muted small">Click para seleccionar</div>
+                                        </div>
+                                    </label>
+                                }
+                            }
+                        </div>
+
+                        <h5 class="card-title mb-2">2) Dirección</h5>
+                        <div class="mb-3">
+                            <select class="form-select" name="Direction">
+                                <option value="Up">Arriba</option>
+                                <option value="Down">Abajo</option>
+                                <option value="Left">Izquierda</option>
+                                <option value="Right" selected>Derecha</option>
+                            </select>
+                            <div class="form-text">
+                                El barco se colocará desde la celda elegida hacia esa dirección.
+                            </div>
+                        </div>
+
+                        <h5 class="card-title mb-2">3) Celda de inicio</h5>
+                        <div class="mb-3">
+                            <input id="CellLabel" class="form-control" value="(ninguna)" readonly />
+                            <div class="form-text">Haz click en el tablero para seleccionar la celda.</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">Posicionar</button>
+                            <a class="btn btn-outline-secondary" asp-action="Play" asp-route-gameId="@Model.GameId">Refrescar</a>
+                        </div>
+
+                        <hr />
+
+                        <div class="small">
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge bg-dark me-2" style="width:18px;">&nbsp;</span>
+                                Ocupado (barco)
+                            </div>
+                            <div class="d-flex align-items-center">
+                                <span class="badge border border-secondary text-secondary me-2" style="width:18px;">&nbsp;</span>
+                                Libre
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Tu tablero (12x12)</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle text-center mb-0" style="table-layout:fixed;">
+                            <thead>
+                                <tr>
+                                    <th style="width:52px;"></th>
+                                    @for (int c = 0; c < 12; c++)
+                                    {
+                                        <th style="width:52px;">@((char)('A' + c))</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int r = 0; r < 12; r++)
+                                {
+                                    <tr>
+                                        <th style="width:52px;">@(r + 1)</th>
+                                        @for (int c = 0; c < 12; c++)
+                                        {
+                                            int idx = r * 12 + c;
+                                            bool occ = occupied.Contains(idx);
+
+                                            <td style="padding:0;">
+                                                <button type="button"
+                                                        class="btn w-100 @(occ ? "btn-dark" : "btn-outline-secondary")"
+                                                        style="height:52px;border-radius:0;"
+                                                        @(occ ? "disabled" : "")
+                                                        onclick="pickCell(@idx,@r,@c)">
+                                                </button>
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-2 text-muted small">
+                        Las celdas ocupadas están bloqueadas para evitar superposición.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function pickCell(idx, r, c) {
+        document.getElementById('StartCellIndex').value = idx;
+
+        const col = String.fromCharCode('A'.charCodeAt(0) + c);
+        const row = (r + 1).toString();
+        document.getElementById('CellLabel').value = col + row + " (index " + idx + ")";
+    }
+</script>

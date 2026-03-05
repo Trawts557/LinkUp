@@ -1,0 +1,64 @@
+﻿@model LinkUp.Application.DTOs.Battleship.AttackStateDto
+@{
+    ViewData["Title"] = "Atacar";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h3>Tablero de Ataque</h3>
+        <a class="btn btn-outline-secondary" asp-action="Index">Volver</a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (Model.GameFinished)
+    {
+        <div class="alert alert-warning">
+            Partida finalizada. Ganador: <strong>@Model.WinnerUserId</strong>
+        </div>
+    }
+    else
+    {
+        <div class="alert @(Model.IsMyTurn ? "alert-success" : "alert-info")">@Model.TurnMessage</div>
+    }
+
+    <form method="post" asp-action="Attack">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="GameId" value="@Model.GameId" />
+        <input type="hidden" id="CellIndex" name="CellIndex" value="-1" />
+
+        <div style="display:grid; grid-template-columns: repeat(12, 28px); gap:4px;">
+            @{
+                var attacked = new HashSet<int>(Model.MyAttackedCells);
+                var hits = new HashSet<int>(Model.MyHits);
+
+                for (int i = 0; i < 144; i++)
+                {
+                    bool was = attacked.Contains(i);
+                    bool hit = hits.Contains(i);
+
+                    string cls = "btn-outline-secondary";
+                    if (was && hit) cls = "btn-danger";
+                    else if (was && !hit) cls = "btn-success";
+
+                    <button type="submit"
+                            class="btn btn-sm @cls"
+                            style="width:28px;height:28px;padding:0;"
+                            @( (!Model.IsMyTurn || Model.GameFinished || was) ? "disabled" : "" )
+                            onclick="document.getElementById('CellIndex').value=@i;">
+                    </button>
+                    ;
+                }
+            }
+        </div>
+    </form>
+
+    <div class="mt-3 d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Play" asp-route-gameId="@Model.GameId">Refrescar pantalla</a>
+        <a class="btn btn-outline-secondary" asp-action="MyBoard" asp-route-gameId="@Model.GameId">Ver mi tablero</a>
+        <a class="btn btn-outline-danger" asp-action="Surrender" asp-route-gameId="@Model.GameId">Rendirse</a>
+    </div>
+</div>

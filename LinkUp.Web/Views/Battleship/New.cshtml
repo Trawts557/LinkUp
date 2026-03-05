@@ -1,0 +1,86 @@
+@model LinkUp.Web.ViewModels.Battleship.StartGameVm
+
+@{
+    ViewData["Title"] = "Nueva partida";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Nueva partida</h2>
+        <a class="btn btn-outline-secondary" asp-controller="Battleship" asp-action="Index">Volver</a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <form class="row g-2 mb-3" method="get" asp-action="New">
+        <div class="col-md-6">
+            <input class="form-control" type="text" name="search" value="@Model.Search" placeholder="Buscar por username..." />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" type="submit">Buscar</button>
+        </div>
+    </form>
+
+    <form method="post" asp-action="Create">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Search" />
+
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Foto</th>
+                        <th>Usuario</th>
+                        <th style="width: 90px;">Elegir</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Friends == null || Model.Friends.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="3" class="text-muted">No hay amigos disponibles para iniciar partida.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var f in Model.Friends)
+                        {
+                            <tr>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(f.PhotoUrl))
+                                    {
+                                        <img src="@f.PhotoUrl" alt="Foto" class="rounded-circle" style="width:40px;height:40px;object-fit:cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded-circle bg-secondary" style="width:40px;height:40px;"></div>
+                                    }
+                                </td>
+                                <td>@f.UserName</td>
+                                <td>
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           name="SelectedFriendUserId"
+                                           value="@f.UserId"
+                                           @(Model.SelectedFriendUserId == f.UserId ? "checked" : "") />
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-danger mb-2">
+            @Html.ValidationMessageFor(m => m.SelectedFriendUserId)
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Iniciar partida</button>
+            <a class="btn btn-outline-secondary" asp-controller="Battleship" asp-action="Index">Volver</a>
+        </div>
+    </form>
+</div>

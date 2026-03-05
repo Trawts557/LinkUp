@@ -1,0 +1,18 @@
+﻿@model int
+@{
+    ViewData["Title"] = "Rendirse";
+}
+
+<div class="container mt-4">
+    <h3>¿Está seguro que desea rendirse?</h3>
+
+    <form method="post" asp-action="SurrenderConfirm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="gameId" value="@Model" />
+
+        <div class="mt-3 d-flex gap-2">
+            <a class="btn btn-outline-secondary" asp-action="Play" asp-route-gameId="@Model">Cancelar</a>
+            <button type="submit" class="btn btn-danger">Aceptar</button>
+        </div>
+    </form>
+</div>

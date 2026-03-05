@@ -1,0 +1,55 @@
+﻿@model LinkUp.Web.ViewModels.Account.RegisterVm
+@{
+    ViewData["Title"] = "Crear cuenta";
+}
+
+<div class="container py-5" style="max-width: 560px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <h2 class="mb-1">Crear cuenta</h2>
+                <div class="text-muted">LinkUp</div>
+            </div>
+
+            <form method="post" asp-action="Register" asp-controller="Account">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Username" class="form-label fw-semibold">Username</label>
+                    <input asp-for="Username" class="form-control form-control-lg" placeholder="Ej: chikiRD" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold">Email</label>
+                    <input asp-for="Email" class="form-control form-control-lg" placeholder="Ej: chiki@gmail.com" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold">Contraseña</label>
+                    <input asp-for="Password" class="form-control form-control-lg" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ConfirmPassword" class="form-label fw-semibold">Confirmar contraseña</label>
+                    <input asp-for="ConfirmPassword" class="form-control form-control-lg" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">Registrarme</button>
+            </form>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Login" asp-controller="Account" class="text-decoration-none">Ya tengo cuenta</a>
+                <a asp-controller="Home" asp-action="Index" class="text-decoration-none">Home</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

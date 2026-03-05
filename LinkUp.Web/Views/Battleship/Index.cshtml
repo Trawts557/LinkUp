@@ -1,0 +1,135 @@
+@model LinkUp.Web.ViewModels.Battleship.BattleshipIndexVm
+
+@{
+    ViewData["Title"] = "Battleship";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="mb-0">Battleship</h2>
+        <a class="btn btn-primary" asp-controller="Battleship" asp-action="New">
+            Nueva partida
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <div class="fw-bold">Resumen</div>
+                    <div>Total jugadas: <span class="fw-semibold">@Model.TotalPlayed</span></div>
+                    <div>Ganadas: <span class="fw-semibold text-success">@Model.Won</span></div>
+                    <div>Perdidas: <span class="fw-semibold text-danger">@Model.Lost</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mt-2">Partidas activas</h4>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Oponente</th>
+                    <th>Inicio (UTC)</th>
+                    <th>Horas</th>
+                    <th style="width: 220px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.ActiveGames == null || Model.ActiveGames.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-muted">No tienes partidas activas.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var g in Model.ActiveGames)
+                    {
+                        <tr>
+                            <td>@g.OpponentUserName</td>
+                            <td>@g.StartedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@g.HoursElapsed.ToString("0.0")</td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-success"
+                                   asp-controller="Battleship" asp-action="Play" asp-route-gameId="@g.GameId">
+                                    Entrar
+                                </a>
+
+                                <a class="btn btn-sm btn-outline-danger"
+                                   asp-controller="Battleship" asp-action="Surrender" asp-route-gameId="@g.GameId">
+                                    Rendirse
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <hr class="my-4" />
+
+    <h4>Historial</h4>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Oponente</th>
+                    <th>Inicio (UTC)</th>
+                    <th>Fin (UTC)</th>
+                    <th>Duración (h)</th>
+                    <th>Resultado</th>
+                    <th>Ganador</th>
+                    <th style="width: 160px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.HistoryGames == null || Model.HistoryGames.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-muted">No tienes partidas finalizadas.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var h in Model.HistoryGames)
+                    {
+                        <tr>
+                            <td>@h.OpponentUserName</td>
+                            <td>@h.StartedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@h.FinishedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@h.TotalHours.ToString("0.0")</td>
+                            <td>
+                                @if (h.IWon)
+                                {
+                                    <span class="badge bg-success">Ganada</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Perdida</span>
+                                }
+                            </td>
+                            <td>@h.WinnerLabel</td>
+                            <td>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   asp-controller="Battleship" asp-action="Result" asp-route-gameId="@h.GameId">
+                                    Ver resultado
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
